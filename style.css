@@ -1,0 +1,870 @@
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Lato:wght@300;400;700&display=swap");
+
+/* ══════════════════════════════════════════
+   VARIABLES GLOBALES
+══════════════════════════════════════════ */
+:root {
+  --bg: #0a0e1a;
+  --nav-bg: #080c18;
+  --card-bg: #111827;
+  --accent: #e94560;
+  --gold: #ffd700;
+  --text: #e8e8f0;
+  --muted: #8892a4;
+  --border: rgba(255, 255, 255, 0.08);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ══════════════════════════════════════════
+   BODY — LOGIN (por defecto)
+══════════════════════════════════════════ */
+body {
+  font-family: "Lato", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: url("imagenes/index/fondo.jpeg") no-repeat center center fixed;
+  background-size: cover;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  color: var(--text);
+}
+
+/* ══════════════════════════════════════════
+   BODY — INICIO (override con clase)
+══════════════════════════════════════════ */
+body.body-inicio {
+  background: linear-gradient(135deg, #1c031a 0%, #0f0121 100%);
+  height: auto;
+  min-height: 100vh;
+  display: block;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* ══════════════════════════════════════════
+   LOGIN — Caja principal
+══════════════════════════════════════════ */
+.login-box {
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(15px);
+  padding: 40px;
+  border-radius: 25px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+  width: 380px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.logo {
+  width: 220px;
+  height: auto;
+  display: block;
+  margin: 0 auto 10px auto;
+  border-radius: 30px;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.2));
+  position: relative;
+  z-index: 1;
+}
+
+.login-box h2 {
+  font-size: 2.2rem;
+  margin-top: 0;
+  margin-bottom: 5px;
+  color: #fff;
+  text-shadow: 2px 2px 10px rgba(0, 0, 0, 1);
+  font-weight: bold;
+}
+
+.login-box p {
+  font-size: 1.1rem;
+  color: #e0e0e0;
+  margin-top: 0;
+  margin-bottom: 30px;
+  text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.5);
+}
+
+.input-group {
+  position: relative;
+  margin: 35px 0;
+}
+
+.input-group input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--accent);
+  outline: none;
+  color: #fff;
+  font-size: 1.2rem;
+  padding: 10px 0;
+}
+
+.input-group label {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  color: #bbb;
+  font-size: 1.1rem;
+  transition: 0.5s;
+  pointer-events: none;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.input-group input:focus ~ label,
+.input-group input:valid ~ label {
+  top: -25px;
+  font-size: 0.95rem;
+  color: var(--gold);
+  font-weight: bold;
+  text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+}
+
+.input-group input:focus {
+  border-bottom: 2px solid var(--gold);
+  filter: drop-shadow(0 0 5px var(--gold));
+}
+
+/* Botones generales (login) */
+button,
+.btn-cerrar {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 15px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  font-weight: bold;
+  width: 100%;
+  transition: 0.4s ease;
+  margin-top: 10px;
+}
+
+button:hover,
+.btn-cerrar:hover {
+  background: #ff2e63;
+  box-shadow: 0 0 25px rgba(233, 69, 96, 0.7);
+  transform: translateY(-2px) scale(1.02);
+}
+
+.login-box a {
+  color: var(--gold);
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.login-box a:hover {
+  text-decoration: underline;
+  text-shadow: 0 0 10px var(--gold);
+}
+
+/* ══════════════════════════════════════════
+   BIENVENIDA (welcome-box — legacy)
+══════════════════════════════════════════ */
+.welcome-box {
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(15px);
+  padding: 40px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  text-align: center;
+  color: white;
+  max-width: 500px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+}
+
+.welcome-box h1 {
+  color: var(--gold);
+  margin-bottom: 20px;
+  font-size: 2.5rem;
+  text-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+}
+
+/* ══════════════════════════════════════════
+   INICIO — TOP NAV
+══════════════════════════════════════════ */
+.topnav {
+  background: rgba(8, 12, 24, 0.7);
+  backdrop-filter: blur(10px); /* Efecto de desenfoque muy elegante */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 120px; /* barra más alta */
+  position: sticky;
+  position: relative; 
+  top: 0;
+  z-index: 100;
+  overflow: visible; /* el logo puede respirar */
+}
+
+.nav-logo-img {
+  height: 120px; /* logo más grande */
+  width: auto;
+  max-width: 200px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.25));
+  margin-left: 40px;  
+}
+
+.logo-text {
+  font-family: "Cinzel", serif;
+  font-size: 1.35rem;
+  color: var(--gold);
+  letter-spacing: 2px;
+  text-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+.nav-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.25s;
+  background: transparent;
+  white-space: nowrap;
+  width: auto;        /* ← agregar */
+  margin-top: 0;      /* ← agregar */
+  flex-shrink: 0;     /* ← agregar */
+}
+
+.nav-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 12px rgba(233, 69, 96, 0.25);
+}
+
+.nav-pill svg {
+  opacity: 0.7;
+}
+
+.nav-spacer {
+  flex: 1;
+}
+
+.nav-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 18px;
+  background: transparent;
+  transition: border-color 0.25s;
+  
+}
+
+.nav-search:focus-within {
+  border-color: var(--gold);
+}
+
+.nav-search input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: "Lato", sans-serif;
+  font-size: 0.85rem;
+  width: 140px;
+  letter-spacing: 0.5px;
+}
+
+.nav-search input::placeholder {
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+
+.btn-logout {
+  padding: 7px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s;
+  white-space: nowrap;
+  width: auto;
+  margin-top: 0;
+}
+
+.btn-logout:hover {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 18px rgba(233, 69, 96, 0.4);
+  transform: none;
+}
+
+.nav-slogan {
+  font-family: "Cinzel", serif;
+  font-size: 1.3rem;        /* ← más grande */
+  color: var(--gold);
+  letter-spacing: 3px;
+  text-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+  white-space: nowrap;
+  opacity: 0.9;
+  position: absolute;       /* ← para centrarlo perfectamente */
+  left: 45%;
+  transform: translateX(-50%);
+}
+/* ══════════════════════════════════════════
+   INICIO — CATEGORY BAR
+══════════════════════════════════════════ */
+.cat-bar {
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;  
+  gap: 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  height: 50px;
+}
+
+.cat-bar::-webkit-scrollbar { display: none; }
+
+.cat-chip {
+  padding: 7px 22px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 1.1rem;   
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+
+.cat-chip:hover,
+.cat-chip.active {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(255, 215, 0, 0.06);
+}
+/*════════════════════════════════════════
+   INICIO — MAIN & LAYOUT
+══════════════════════════════════════════ */
+main {
+  padding: 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Featured Grid */
+.featured-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.feat-card {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  aspect-ratio: 16/9;
+  background-color: var(--card-bg);
+  /* Si defines --card-img en el estilo inline, se usa como fondo */
+  background-image: var(--card-img, none);
+  background-size: cover;
+  background-position: center;
+  transition:
+    transform 0.3s,
+    box-shadow 0.3s;
+}
+
+.feat-card:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+/* Pseudo-elemento que oscurece la imagen al brightness correcto y
+   se aclara levemente en hover */
+.feat-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  transition: background 0.4s;
+  pointer-events: none;
+}
+.feat-card:hover::after {
+  background: rgba(0, 0, 0, 0.18);
+}
+
+/* Imagen <img> dentro de la tarjeta (opción alternativa) */
+.feat-card .bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.55);
+  transition: filter 0.4s;
+}
+.feat-card:hover .bg-img {
+  filter: brightness(0.7);
+}
+
+/* Gradientes placeholder (se usan cuando NO hay --card-img) */
+.feat-card.guide {
+  background-image: var(
+    --card-img,
+    linear-gradient(135deg, #1a1f35 0%, #2d1f4e 50%, #1a1535 100%)
+  );
+}
+.feat-card.bio {
+  background-image: var(
+    --card-img,
+    linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%)
+  );
+}
+.feat-card.belico {
+  background-image: var(
+    --card-img,
+    linear-gradient(135deg, #1a2030 0%, #0f1520 100%)
+  );
+}
+
+.feat-card .overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.1) 60%,
+    transparent 100%
+  );
+}
+
+.feat-card .card-body {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px;
+}
+
+.feat-card .card-tag {
+  font-size: 0.65rem;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.feat-card .card-title {
+  font-family: "Cinzel", serif;
+  font-size: 2rem;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9);
+  line-height: 1.1;
+}
+
+.feat-card.guide .card-title {
+  font-family: "Lato", sans-serif;
+  font-size: 1.3rem;
+  font-weight: 300;
+  letter-spacing: 1px;
+}
+
+/* Guide card inner */
+.feat-card.guide .guide-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+}
+
+.guide-icon {
+  font-size: 3rem;
+  opacity: 0.7;
+}
+
+.guide-mockup {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.guide-mockup-screen {
+  width: 60px;
+  height: 80px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 5px;
+}
+
+.guide-mockup-line {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.guide-mockup-line.accent {
+  background: rgba(233, 69, 96, 0.6);
+  width: 60%;
+}
+
+.guide-phone {
+  width: 48px;
+  height: 90px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+}
+
+/* Texture overlays */
+.feat-card.bio::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 30% 50%,
+    rgba(255, 255, 255, 0.04) 0%,
+    transparent 60%
+  );
+}
+
+.feat-card.belico::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 70% 30%,
+    rgba(100, 150, 200, 0.06) 0%,
+    transparent 60%
+  );
+}
+
+/* Section title */
+.section-title {
+  font-family: "Cinzel", serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--text);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* romance */
+.romance {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px;
+  margin-bottom: 40px;
+}
+
+/* fantasia */
+.romance {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px;
+  margin-bottom: 40px;
+}
+
+.lib-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  aspect-ratio: 3/4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+  padding: 16px;
+  text-align: center;
+}
+
+.lib-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(233, 69, 96, 0.15);
+  transform: translateY(-3px);
+}
+
+.lib-card .lib-icon {
+  font-size: 2rem;
+}
+
+.lib-card .lib-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lib-card:hover .lib-label {
+  color: var(--text);
+}
+
+.lib-card.add-card {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.lib-card.add-card:hover {
+  border-color: var(--gold);
+}
+.lib-card.add-card .lib-icon {
+  opacity: 0.3;
+  font-size: 2.5rem;
+}
+
+/* Collections Row */
+.collections-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 40px;
+}
+
+.col-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 16px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+
+.col-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.3s;
+}
+
+.col-card:hover::before {
+  transform: scaleX(1);
+}
+
+.col-card:hover {
+  border-color: rgba(233, 69, 96, 0.3);
+  transform: translateY(-3px);
+}
+
+.col-card .col-emoji {
+  font-size: 1.8rem;
+  margin-bottom: 10px;
+}
+
+.col-card .col-name {
+  font-family: "Cinzel", serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.col-card .col-count {
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+}
+
+/* ══════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════ */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 32px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 1px;
+}
+
+footer span {
+  color: var(--gold);
+}
+
+/* ══════════════════════════════════════════
+   ANIMACIONES
+══════════════════════════════════════════ */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.featured-grid {
+  animation: fadeUp 0.5s ease 0.1s both;
+}
+.library-grid {
+  animation: fadeUp 0.5s ease 0.25s both;
+}
+.collections-row {
+  animation: fadeUp 0.5s ease 0.4s both;
+}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .featured-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .feat-card.guide {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .featured-grid {
+    grid-template-columns: 1fr;
+  }
+  .feat-card.guide {
+    grid-column: span 1;
+  }
+  .topnav {
+    padding: 0 16px;
+    gap: 8px;
+  }
+  main {
+    padding: 16px;
+  }
+}
+
+/* Capa de fondo oscuro que cubre toda la pantalla */
+.invoice-overlay {
+    display: none; /* Oculto por defecto */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85); /* Fondo negro traslúcido */
+    backdrop-filter: blur(8px); /* Desenfoque del fondo */
+    z-index: 2000; /* Por encima de todo */
+    justify-content: center;
+    align-items: center;
+}
+
+.invoice-overlay.open {
+    display: flex; /* Se muestra cuando tiene la clase .open */
+}
+
+/* El cuadro de la factura */
+.invoice-container {
+    background: #ffffff;
+    width: 90%;
+    max-width: 400px;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 0 30px var(--gold);
+    color: #1a1a2e;
+    animation: popIn 0.3s ease-out;
+}
+
+@keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.invoice-inputs {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.invoice-inputs input, .invoice-inputs select {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.invoice-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.btn-confirm {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px;
+    flex: 2;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.btn-cancel {
+    background: #ccc;
+    border: none;
+    padding: 10px;
+    flex: 1;
+    cursor: pointer;
+    border-radius: 5px;
+}

@@ -1,0 +1,1743 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>BookCaty - Inicio</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      /* ── BOOK CARDS (sección géneros) ── */
+      .book-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 18px;
+        margin-bottom: 40px;
+      }
+
+      .book-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: pointer;
+        transition:
+          transform 0.25s,
+          box-shadow 0.25s,
+          border-color 0.25s;
+        display: flex;
+        flex-direction: column;
+      }
+      .book-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+        border-color: var(--accent);
+      }
+
+      .book-cover {
+        width: 100%;
+        aspect-ratio: 2/3;
+        background-color: #1a1a2e;
+        background-image: var(--cover-img, none);
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        flex-shrink: 0;
+      }
+      /* overlay sutil al hover */
+      .book-cover::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(233, 69, 96, 0);
+        transition: background 0.3s;
+      }
+      .book-card:hover .book-cover::after {
+        background: rgba(233, 69, 96, 0.12);
+      }
+
+      /* botón "ver" que aparece al hover */
+      .book-cover .ver-btn {
+        position: absolute;
+        bottom: 10px;
+        left: 50%;
+        transform: translateX(-50%) translateY(10px);
+        opacity: 0;
+        transition: all 0.25s;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 999px;
+        padding: 6px 18px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        cursor: pointer;
+        white-space: nowrap;
+        width: auto;
+        margin: 0;
+        z-index: 2;
+      }
+      .book-card:hover .book-cover .ver-btn {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .book-info {
+        padding: 10px 12px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+      }
+      .book-title {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.3;
+      }
+      .book-author {
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+      .book-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: auto;
+        padding-top: 8px;
+      }
+      .book-price {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--gold);
+      }
+      .book-cart-btn {
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--muted);
+        padding: 4px 8px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        width: auto;
+        margin: 0;
+        line-height: 1;
+      }
+      .book-cart-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: rgba(233, 69, 96, 0.08);
+        transform: none;
+        box-shadow: none;
+      }
+      .book-cart-btn.added {
+        border-color: var(--gold);
+        color: var(--gold);
+        background: rgba(255, 215, 0, 0.08);
+      }
+
+      /* ── CARRITO FLOTANTE ── */
+      .cart-fab {
+        position: fixed;
+        bottom: 28px;
+        right: 28px;
+        z-index: 200;
+        background: var(--accent);
+        border: none;
+        border-radius: 999px;
+        padding: 14px 22px;
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 6px 24px rgba(233, 69, 96, 0.5);
+        transition: all 0.25s;
+        width: auto;
+        margin: 0;
+      }
+      .cart-fab:hover {
+        background: #ff2e63;
+        transform: translateY(-3px) scale(1.04);
+        box-shadow: 0 10px 30px rgba(233, 69, 96, 0.7);
+      }
+      .cart-badge {
+        background: var(--gold);
+        color: #000;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 900;
+        min-width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 5px;
+      }
+
+      /* ── MODAL DETALLE ── */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(6px);
+        z-index: 300;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+      }
+      .modal-overlay.open {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      .modal-box {
+        background: #13182a;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        max-width: 620px;
+        width: 100%;
+        display: flex;
+        gap: 0;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+        transform: translateY(20px) scale(0.97);
+        transition: transform 0.3s;
+        max-height: 90vh;
+      }
+      .modal-overlay.open .modal-box {
+        transform: translateY(0) scale(1);
+      }
+
+      .modal-cover {
+        width: 200px;
+        min-width: 200px;
+        background-color: #1a1a2e;
+        background-image: var(--modal-cover, none);
+        background-size: cover;
+        background-position: center;
+        flex-shrink: 0;
+      }
+
+      .modal-content {
+        padding: 28px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        overflow-y: auto;
+        flex: 1;
+      }
+      .modal-tag {
+        font-size: 0.65rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .modal-title {
+        font-family: "Cinzel", serif;
+        font-size: 1.4rem;
+        font-weight: 900;
+        color: #fff;
+        line-height: 1.2;
+      }
+      .modal-author {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .modal-divider {
+        height: 1px;
+        background: var(--border);
+      }
+      .modal-desc {
+        font-size: 0.88rem;
+        color: #c0c8d8;
+        line-height: 1.7;
+      }
+      .modal-price {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--gold);
+      }
+      .modal-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: auto;
+        padding-top: 8px;
+      }
+      .modal-btn-cart {
+        flex: 1;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 12px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: auto;
+        margin: 0;
+      }
+      .modal-btn-cart:hover {
+        background: #ff2e63;
+        box-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+        transform: translateY(-1px);
+      }
+      .modal-btn-close {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        width: auto;
+        margin: 0;
+      }
+      .modal-btn-close:hover {
+        border-color: var(--muted);
+        color: var(--text);
+        transform: none;
+        box-shadow: none;
+      }
+
+      /* ── PANEL CARRITO ── */
+      .cart-panel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 360px;
+        background: #0f1424;
+        border-left: 1px solid var(--border);
+        z-index: 400;
+        display: flex;
+        flex-direction: column;
+        transform: translateX(100%);
+        transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: -10px 0 40px rgba(0, 0, 0, 0.5);
+      }
+      .cart-panel.open {
+        transform: translateX(0);
+      }
+
+      .cart-header {
+        padding: 24px 20px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .cart-header h2 {
+        font-family: "Cinzel", serif;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: var(--gold);
+      }
+      .cart-close-btn {
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        font-size: 1.3rem;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+        width: auto;
+        margin: 0;
+        transition: color 0.2s;
+      }
+      .cart-close-btn:hover {
+        color: var(--text);
+        transform: none;
+        box-shadow: none;
+      }
+
+      .cart-items {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .cart-empty {
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-top: 40px;
+      }
+      .cart-item {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+      }
+      .cart-item-cover {
+        width: 50px;
+        height: 70px;
+        border-radius: 6px;
+        background-color: #1a1a2e;
+        background-image: var(--item-cover, none);
+        background-size: cover;
+        background-position: center;
+        flex-shrink: 0;
+      }
+      .cart-item-info {
+        flex: 1;
+      }
+      .cart-item-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+      .cart-item-author {
+        font-size: 0.7rem;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .cart-item-price {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--gold);
+      }
+      .cart-item-remove {
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        font-size: 1rem;
+        cursor: pointer;
+        padding: 0;
+        width: auto;
+        margin: 0;
+        transition: color 0.2s;
+      }
+      .cart-item-remove:hover {
+        color: var(--accent);
+        transform: none;
+        box-shadow: none;
+      }
+
+      .cart-footer {
+        padding: 16px 20px 24px;
+        border-top: 1px solid var(--border);
+      }
+      .cart-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+      .cart-total-label {
+        font-size: 0.85rem;
+        color: var(--muted);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      .cart-total-price {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--gold);
+      }
+      .cart-checkout-btn {
+        width: 100%;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 14px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin: 0;
+      }
+      .cart-checkout-btn:hover {
+        background: #ff2e63;
+        box-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+        transform: translateY(-1px);
+      }
+
+      /* toast de confirmación */
+      .toast {
+        position: fixed;
+        bottom: 90px;
+        right: 28px;
+        background: #1e2a40;
+        border: 1px solid var(--gold);
+        color: var(--gold);
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        z-index: 500;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all 0.3s;
+        pointer-events: none;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 600px) {
+        .modal-cover {
+          display: none;
+        }
+        .cart-panel {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body class="body-inicio">
+  
+    <!-- ══ TOP NAV ══ -->
+<nav class="topnav">
+  <img src="imagenes/Inicio/LogoBookCaty.png" alt="Logo BookCaty" class="nav-logo-img" />
+
+  <div class="nav-slogan">
+  ✨ Tu portal de historias mágicas
+</div>
+  <div class="nav-spacer"></div>
+
+  <div class="nav-search">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="8" />
+      <path d="M21 21l-4.35-4.35" />
+    </svg>
+    <input type="text" id="search-input" placeholder="Buscar..." oninput="filtrarLibros()" />
+  </div>
+
+  <button class="nav-pill" onclick="toggleCart()">
+    🛒 Carrito
+    <span id="nav-cart-count" class="cart-badge" style="display: none">0</span>
+  </button>
+
+  <button class="btn-logout" onclick="window.location.href = 'index.html'">
+    Cerrar Portal
+  </button>
+</nav>
+
+<!-- ══ CATEGORY BAR ══ -->
+<div class="cat-bar">
+  <div class="cat-chip active">Romance</div>
+  <div class="cat-chip">Juvenil</div>
+  <div class="cat-chip">Misterio</div>
+  <div class="cat-chip">Suspenso</div>
+  <div class="cat-chip">Dark Romance</div>
+  <div class="cat-chip">Fantasia</div>
+</div>
+    <!-- ══ MAIN ══ -->
+    <main>
+      <!-- Tarjetas destacadas -->
+      <div class="featured-grid">
+        <div
+          class="feat-card guide"
+          style="--card-img: url(&quot;imagenes/Inicio/literatura.jpg&quot;)"
+        >
+          <div class="guide-inner">
+            <div class="guide-icon"></div>
+            <div class="guide-mockup">
+              <div class="guide-mockup-screen">
+                <div class="guide-mockup-line"></div>
+                <div class="guide-mockup-line accent"></div>
+                <div class="guide-mockup-line"></div>
+                <div class="guide-mockup-line" style="width: 40%"></div>
+                <div class="guide-mockup-line accent" style="width: 80%"></div>
+              </div>
+              <div class="guide-phone"></div>
+            </div>
+          </div>
+          <div class="overlay"></div>
+          <div class="card-body">
+            <div class="card-title">La mejor literatura</div>
+          </div>
+        </div>
+
+        <div
+          class="feat-card bio"
+          style="--card-img: url(&quot;imagenes/Inicio/darkromance.jpg&quot;)"
+        >
+          <div class="overlay"></div>
+          <div class="card-body">
+            <div class="card-tag">Colección</div>
+            <div class="card-title">Dark Romance</div>
+          </div>
+        </div>
+
+        <div
+          class="feat-card belico"
+          style="--card-img: url(&quot;imagenes/Inicio/conspiracion.webp&quot;)"
+        >
+          <div class="overlay"></div>
+          <div class="card-body">
+            <div class="card-tag">Colección</div>
+            <div class="card-title">Misterio y Conspiración</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Sección Romance ── -->
+      <div class="section-title">Romance</div>
+      <div class="book-grid" id="book-grid">
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="Black & Blue: No debí retarlo"
+          data-author="Ariana Godoy"
+          data-genre="Dark Romance"
+          data-price="$70.000"
+          data-cover="imagenes/GeneroRomance/blackBlue.jpg"
+          data-desc="Una historia intensa de pasión y conflicto. Dos almas que no deberían haberse cruzado, pero el destino tiene sus propias reglas. Una tensión que quema desde la primera página."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroRomance/blackBlue.jpg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">Black & Blue: No debí retarlo</div>
+            <div class="book-author">Romance</div>
+            <div class="book-footer">
+              <span class="book-price">$70.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="Anatema / Anathema"
+          data-author="Keri Lake"
+          data-genre="Romance"
+          data-price="$80.000"
+          data-cover="imagenes/GeneroRomance/anatema.jpg"
+          data-desc="Un amor prohibido entre dos mundos que se repelen. Cuando lo que sientes por alguien se convierte en tu condena... ¿merece la pena?"
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroRomance/anatema.jpg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">Anatema / Anathema</div>
+            <div class="book-author">Romance</div>
+            <div class="book-footer">
+              <span class="book-price">$80.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="Firebird"
+          data-author="Juliette Cross"
+          data-genre="Romance / Fantasía"
+          data-price="$65.000"
+          data-cover="imagenes/GeneroRomance/firebird.jpg"
+          data-desc="Como el ave fénix, este amor resurge de las cenizas una y otra vez. Una historia épica de redención, sacrificio y la llama que nunca se apaga."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroRomance/firebird.jpg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">Firebird</div>
+            <div class="book-author">Romance / Fantasía</div>
+            <div class="book-footer">
+              <span class="book-price">$65.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="Antes de ella / Before Her"
+          data-author="Flor Salvador"
+          data-genre="Romance Contemporáneo"
+          data-price="$70.000"
+          data-cover="imagenes/GeneroRomance/beforeshe.jpg"
+          data-desc="Él tenía todo bajo control... hasta que ella llegó. Una novela que explora el antes y el después cuando el amor te cambia por completo."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroRomance/beforeshe.jpg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">Antes de ella / Before Her</div>
+            <div class="book-author">Romance Contemporáneo</div>
+            <div class="book-footer">
+              <span class="book-price">$70.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="Dímelo bajito"
+          data-author="Mercedes Ron"
+          data-genre="Romance"
+          data-price="$65.000"
+          data-cover="imagenes/GeneroRomance/dimelobajito.jpg"
+          data-desc="Las palabras que no se dicen en voz alta son las que más duelen. Una historia de secretos susurrados y amores que se construyen en silencio."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroRomance/dimelobajito.jpg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">Dímelo bajito</div>
+            <div class="book-author">Romance</div>
+            <div class="book-footer">
+              <span class="book-price">$65.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="Boulevard"
+          data-author="Flor M. Salvador"
+          data-genre="Romance"
+          data-price="$75.000"
+          data-cover="imagenes/GeneroRomance/Boulevard.jpeg"
+          data-desc="Luke y Hasley no eran el prototipo de la pareja perfecta, pero ambos crearon su propio boulevard ante la tormenta."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroRomance/Boulevard.jpeg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">Boulevard</div>
+            <div class="book-author">Romance</div>
+            <div class="book-footer">
+              <span class="book-price">$75.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="La Hipótesis del Amor"
+          data-author="Ali Hazelwood"
+          data-genre="Romance"
+          data-price="$75.000"
+          data-cover="imagenes/GeneroRomance/LaHipotesis.jpeg"
+          data-desc="Una científica que no cree en el amor termina en una relación falsa con un profesor que pondrá a prueba todas sus teorías."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroRomance/LaHipotesis.jpeg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">La Hipótesis del Amor</div>
+            <div class="book-author">Romance</div>
+            <div class="book-footer">
+              <span class="book-price">$75.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!--Sección Fantasia-->
+      <div class="section-title">Fantasía</div>
+      <div class="book-grid" id="book-grid-fantasia">
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="La Revelación"
+          data-author="Ariana Godoy"
+          data-genre="Fantasia"
+          data-price="$75.000"
+          data-cover="imagenes/GeneroFantasia/La Revelacion.jpeg"
+          data-desc="Secretos antiguos salen a la luz cuando el destino de un mundo entero recae sobre los hombros de quien menos lo esperaba."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroFantasia/La Revelacion.jpeg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">La Revelación</div>
+            <div class="book-author">Fantasia</div>
+            <div class="book-footer">
+              <span class="book-price">$75.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="Lightlark"
+          data-author="Alex Aster"
+          data-genre="Fantasia"
+          data-price="$70.000"
+          data-cover="imagenes/GeneroFantasia/LightLark.jpeg"
+          data-desc="Para romper una maldición centenaria, los seis gobernantes deben competir en un juego mortal en la isla de Lightlark."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroFantasia/LightLark.jpeg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">Lightlark</div>
+            <div class="book-author">Alex Aster</div>
+            <div class="book-footer">
+              <span class="book-price">$70.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="Oscuros"
+          data-author="Lauren Kate"
+          data-genre="Fantasia"
+          data-price="$65.000"
+          data-cover="imagenes/GeneroFantasia/Oscuros.jpeg"
+          data-desc="Luce siente una conexión extraña con Daniel, un chico que parece guardar un secreto milenario sobre ángeles caídos."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroFantasia/Oscuros.jpeg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">Oscuros</div>
+            <div class="book-author">Lauren Kate</div>
+            <div class="book-footer">
+              <span class="book-price">$65.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!--Sección Juvenil-->
+      <div class="section-title">Juvenil</div>
+      <div class="book-grid" id="book-grid-Juvenil">
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="Etéreo"
+          data-author="Joana Marcús"
+          data-genre="Juvenil"
+          data-price="$60.000"
+          data-cover="imagenes/GeneroJuvenil/Etereo.jpeg"
+          data-desc="Una historia envolvente donde lo real y lo fantástico se desdibujan, explorando los límites del amor y la existencia."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroJuvenil/Etereo.jpeg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">Etéreo</div>
+            <div class="book-author">Joana Marcús</div>
+            <div class="book-footer">
+              <span class="book-price">$60.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="H de Harry"
+          data-author="Darlys Stefany"
+          data-genre="Juvenil"
+          data-price="$75.000"
+          data-cover="imagenes/GeneroJuvenil/hDeHarry.jpeg"
+          data-desc="Una historia sobre el autodescubrimiento, las amistades complicadas y el impacto que una persona puede dejar en tu vida."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroJuvenil/hDeHarry.jpeg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">H de Harry</div>
+            <div class="book-author">Juvenil</div>
+            <div class="book-footer">
+              <span class="book-price">$75.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!--Sección Suspenso-->
+      <div class="section-title">Suspenso</div>
+      <div class="book-grid" id="book-grid-Suspenso">
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="Crueles Instintos"
+          data-author="Liana Lopez"
+          data-genre="Suspenso"
+          data-price="$70.000"
+          data-cover="imagenes/GeneroSuspenso/cruelesInstintos.jpeg"
+          data-desc="Un juego psicológico donde la obsesión y el deseo cruzan líneas peligrosas que nadie debería atravesar."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroSuspenso/cruelesInstintos.jpeg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">Crueles Instintos</div>
+            <div class="book-author">Suspenso</div>
+            <div class="book-footer">
+              <span class="book-price">$70.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!--Sección DarKRomance-->
+      <div class="section-title">DarK Romance</div>
+      <div class="book-grid" id="book-grid-DarKRomance">
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="Corrupt"
+          data-author="Penelope Douglas"
+          data-genre="Dark Romance"
+          data-price="$80.000"
+          data-cover="imagenes/GeneroDarkRomances/Corrupt.jpg"
+          data-desc="Erika siempre supo que Fitzgerald era peligroso, pero nunca imaginó que su regreso desataría un juego de venganza donde las reglas no existen."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroDarkRomances/Corrupt.jpg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">Corrupt</div>
+            <div class="book-author">Penelope Douglas</div>
+            <div class="book-footer">
+              <span class="book-price">$80.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="Does It Hurt?"
+          data-author="H.D. Carlton"
+          data-genre="Dark Romance"
+          data-price="$85.000"
+          data-cover="imagenes/GeneroDarkRomances/DoesItHuts.jpg"
+          data-desc="Atrapados en un faro en medio de la nada, un hombre con un pasado oscuro y una mujer que huye de todo descubrirán que el dolor es solo el principio."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroDarkRomances/DoesItHuts.jpg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">Does It Hurt?</div>
+            <div class="book-author">H.D. Carlton</div>
+            <div class="book-footer">
+              <span class="book-price">$85.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="God of Malice"
+          data-author="Rina Kent"
+          data-genre="Dark Romance"
+          data-price="$90.000"
+          data-cover="imagenes/GeneroDarkRomances/GodOfMalice.jpg"
+          data-desc="Killian es la personificación de la malicia. Un encuentro fortuito lo obsesiona con Glyndon, llevándola a un mundo de control y deseo desenfrenado."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroDarkRomances/GodOfMalice.jpg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">God of Malice</div>
+            <div class="book-author">Rina Kent</div>
+            <div class="book-footer">
+              <span class="book-price">$90.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="Haunting Adeline"
+          data-author="H.D. Carlton"
+          data-genre="Dark Romance"
+          data-price="$85.000"
+          data-cover="imagenes/GeneroDarkRomances/HauntingAdeline.jpg"
+          data-desc="Él la observa desde las sombras. Él vive para acecharla. Una historia de obsesión extrema donde el cazador se convierte en el protector más oscuro."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroDarkRomances/HauntingAdeline.jpg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">Haunting Adeline</div>
+            <div class="book-author">H.D. Carlton</div>
+            <div class="book-footer">
+              <span class="book-price">$85.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="Lights Out"
+          data-author="Navessa Allen"
+          data-genre="Dark Romance"
+          data-price="$80.000"
+          data-cover="imagenes/GeneroDarkRomances/LightsOut.jpg"
+          data-desc="Cuando las luces se apagan, los secretos más profundos salen a la luz. Una trama llena de suspenso y romance prohibido."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroDarkRomances/LightsOut.jpg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">Lights Out</div>
+            <div class="book-author">Navessa Allen</div>
+            <div class="book-footer">
+              <span class="book-price">$80.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="The Ritual"
+          data-author="Shantel Tessier"
+          data-genre="Dark Romance"
+          data-price="$75.000"
+          data-cover="imagenes/GeneroDarkRomances/TheRitual.jpg"
+          data-desc="Sociedades secretas, lealtades inquebrantables y un ritual que cambiará la vida de todos los involucrados para siempre."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroDarkRomances/TheRitual.jpg&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">The Ritual</div>
+            <div class="book-author">Shantel Tessier</div>
+            <div class="book-footer">
+              <span class="book-price">$75.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!--Sección Misterio y Conspiración-->
+      <div class="section-title">Misterio y Conspiración</div>
+      <div class="book-grid" id="book-grid-Misterio y Conspiración">
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="Ángeles y Demonios"
+          data-author="Dan Brown"
+          data-genre="Misterio"
+          data-price="$65.000"
+          data-cover="imagenes/GeneroMisterioConspiracion/AngelesDemonios.webp"
+          data-desc="Una antigua hermandad secreta. Un dispositivo de destrucción masiva. El experto en simbología Robert Langdon deberá correr contra el reloj para descifrar los códigos más peligrosos del Vaticano."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroMisterioConspiracion/AngelesDemonios.webp&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">Ángeles y Demonios</div>
+            <div class="book-author">Dan Brown</div>
+            <div class="book-footer">
+              <span class="book-price">$65.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="El Código Da Vinci"
+          data-author="Dan Brown"
+          data-genre="Misterio"
+          data-price="$70.000"
+          data-cover="imagenes/GeneroMisterioConspiracion/CodigoDaVinci.webp"
+          data-desc="Un asesinato en el Louvre revela una red de pistas ocultas en las obras de Leonardo da Vinci que conducen a una verdad que podría cambiar la historia de la humanidad."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroMisterioConspiracion/CodigoDaVinci.webp&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">El Código Da Vinci</div>
+            <div class="book-author">Dan Brown</div>
+            <div class="book-footer">
+              <span class="book-price">$70.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="El Ocho"
+          data-author="Katherine Neville"
+          data-genre="Misterio"
+          data-price="$65.000"
+          data-cover="imagenes/GeneroMisterioConspiracion/ElOcho.webp"
+          data-desc="Un legendario ajedrez que perteneció a Carlomagno esconde un secreto de poder absoluto. Una búsqueda trepidante que atraviesa siglos y continentes."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroMisterioConspiracion/ElOcho.webp&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">El Ocho</div>
+            <div class="book-author">Katherine Neville</div>
+            <div class="book-footer">
+              <span class="book-price">$65.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="book-card"
+          onclick="openModal(this)"
+          data-title="La Hermandad"
+          data-author="Julia Navarro"
+          data-genre="Misterio"
+          data-price="$60.000"
+          data-cover="imagenes/GeneroMisterioConspiracion/LaHermandad.webp"
+          data-desc="Una intriga que comienza con un incendio en la Catedral de Turín. Un grupo de personas poderosas está dispuesto a todo por proteger un secreto milenario."
+        >
+          <div
+            class="book-cover"
+            style="
+              --cover-img: url(&quot;imagenes/GeneroMisterioConspiracion/LaHermandad.webp&quot;);
+            "
+          >
+            <button
+              class="ver-btn"
+              onclick="
+                event.stopPropagation();
+                openModal(this.closest('.book-card'));
+              "
+            >
+              Ver más
+            </button>
+          </div>
+          <div class="book-info">
+            <div class="book-title">La Hermandad</div>
+            <div class="book-author">Julia Navarro</div>
+            <div class="book-footer">
+              <span class="book-price">$60.000</span>
+              <button
+                class="book-cart-btn"
+                onclick="
+                  event.stopPropagation();
+                  addToCart(this);
+                "
+                title="Agregar al carrito"
+              >
+                🛒
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      ✨ <span>BookCaty</span> — Tu universo de historias &nbsp;|&nbsp; 2026
+    </footer>
+
+    <!-- ══ BOTÓN FLOTANTE CARRITO ══ -->
+    <button class="cart-fab" onclick="toggleCart()" id="cart-fab">
+      🛒 <span>Mi carrito</span>
+      <span class="cart-badge" id="fab-badge" style="display: none">0</span>
+    </button>
+
+    <!-- ══ MODAL DETALLE ══ -->
+    <div
+      class="modal-overlay"
+      id="modal-overlay"
+      onclick="closeModalOutside(event)"
+    >
+      <div class="modal-box">
+        <div class="modal-cover" id="modal-cover"></div>
+        <div class="modal-content">
+          <div class="modal-tag" id="modal-genre"></div>
+          <div class="modal-title" id="modal-title"></div>
+          <div class="modal-author" id="modal-author"></div>
+          <div class="modal-divider"></div>
+          <div class="modal-desc" id="modal-desc"></div>
+          <div class="modal-price" id="modal-price"></div>
+          <div class="modal-actions">
+            <button
+              class="modal-btn-cart"
+              id="modal-cart-btn"
+              onclick="addToCartFromModal()"
+            >
+              🛒 Agregar al carrito
+            </button>
+            <button class="modal-btn-close" onclick="closeModal()">
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PANEL CARRITO ══ -->
+    <div class="cart-panel" id="cart-panel">
+      <div class="cart-header">
+        <h2>🛒 Mi Carrito</h2>
+        <button class="cart-close-btn" onclick="toggleCart()">✕</button>
+      </div>
+      <div class="cart-items" id="cart-items">
+        <div class="cart-empty" id="cart-empty">Tu carrito está vacío ✨</div>
+      </div>
+      
+    <div class="cart-footer">
+    <div class="cart-total-container">
+        <span>Total:</span>
+        <span class="cart-total-price" id="cart-total">COP 0</span>
+    </div>
+   <button class="cart-checkout-btn" id="btn-pagar">Ir a pagar →</button>
+</div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script src="proyecto.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <div id="invoice-modal" class="invoice-overlay">
+    <div class="invoice-container">
+        <div class="invoice-card">
+            <div id="invoice-render">
+                </div>
+            
+            <div class="invoice-inputs">
+                <input type="text" id="inv-name" placeholder="Tu nombre de explorador">
+                <select id="inv-method">
+                    <option value="Transferencia">Transferencia Mágica</option>
+                    <option value="Tarjeta">Tarjeta  de Crédito</option>
+                </select>
+                <div class="invoice-btns">
+                    <button class="btn-confirm" onclick="descargarPDF()">📜 Confirmar y Descargar</button>
+                    <button class="btn-cancel" onclick="closeInvoiceModal()">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+  </body>
+</html>
